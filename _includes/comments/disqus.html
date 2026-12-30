@@ -8,20 +8,25 @@
   function addDisqus() {
     var d = document,
       s = d.createElement("script");
-    s.src = "https://n3u.disqus.com/embed.js";
+    s.src = "https://{{ site.comments.disqus.shortname }}.disqus.com/embed.js";
+    s.async = true;
     s.setAttribute("data-timestamp", +new Date());
     (d.head || d.body).appendChild(s);
 
-    let disqusThread = document.createElement('div');
-    let paragraph = document.createElement('p');
+    var disqusThread = document.createElement('div');
+    var paragraph = document.createElement('p');
 
     disqusThread.id = 'disqus_thread';
     paragraph.className = 'text-center text-muted small';
     paragraph.innerHTML = 'Comments powered by <a href="https://disqus.com/">Disqus</a>.';
     disqusThread.appendChild(paragraph);
 
-    const footer = document.querySelector('footer');
-    footer.insertAdjacentElement("beforebegin", disqusThread);
+    var footer = document.querySelector('footer');
+    if (footer) {
+      footer.insertAdjacentElement("beforebegin", disqusThread);
+    } else {
+      document.body.appendChild(disqusThread);
+    }
   }
 
   {%- comment -%} Auto switch theme {%- endcomment -%}
@@ -43,22 +48,4 @@
   if (Theme.switchable) {
     addEventListener('message', reloadDisqus);
   }
-
-  {%- comment -%} Lazy loading {%- endcomment -%}
-  var disqusObserver = new IntersectionObserver(
-    function (entries) {
-      if (entries[0].isIntersecting) {
-        var d = document,
-          s = d.createElement('script');
-        s.src = 'https://{{ site.comments.disqus.shortname }}.disqus.com/embed.js';
-        s.setAttribute('data-timestamp', +new Date());
-        (d.head || d.body).appendChild(s);
-
-        disqusObserver.disconnect();
-      }
-    },
-    { threshold: [0] }
-  );
-
-  disqusObserver.observe(document.getElementById('disqus_thread'));
 </script>
